@@ -45,6 +45,7 @@ def main() -> int:
         resp = requests.post(INITIATE, data={"scope": SCOPE}, auth=auth, timeout=30)
         print(f"initiate: status={resp.status_code}")
         if resp.status_code != 200:
+            print("detail:", resp.text[:300].replace("\n", " "))
             return 1
         pair = dict(parse_qsl(resp.text))
         print(f"AUTH_URL: {AUTHORIZE}?oauth_token={pair['oauth_token']}")
@@ -67,6 +68,7 @@ def main() -> int:
         resp = requests.post(TOKEN_URL, auth=auth, timeout=30)
         print(f"token: status={resp.status_code}")
         if resp.status_code != 200:
+            print("detail:", resp.text[:300].replace("\n", " "))
             return 1
         pair = dict(parse_qsl(resp.text))
         print(f"BLOB: {encrypt_blob(pair)}")
