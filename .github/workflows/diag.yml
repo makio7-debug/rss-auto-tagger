@@ -1,0 +1,26 @@
+name: diag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run
+        env:
+          HATENA_CONSUMER_KEY: ${{ secrets.HATENA_CONSUMER_KEY }}
+          HATENA_CONSUMER_SECRET: ${{ secrets.HATENA_CONSUMER_SECRET }}
+          HATENA_ACCESS_TOKEN: ${{ secrets.HATENA_ACCESS_TOKEN }}
+          HATENA_ACCESS_TOKEN_SECRET: ${{ secrets.HATENA_ACCESS_TOKEN_SECRET }}
+          DIAG_URL: ${{ secrets.DIAG_URL }}
+        run: python diag.py
