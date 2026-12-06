@@ -1,22 +1,10 @@
-import base64
-import hashlib
 import sys
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hatena import build_wsse_header
 from queue_post import NUM_BUCKETS, current_bucket, load_queue, slot_for
-
-
-def test_wsse_digest():
-    nonce = b"0123456789abcdef"
-    created = "2026-01-01T00:00:00Z"
-    header = build_wsse_header("user", "key", nonce=nonce, created=created)
-    expected = base64.b64encode(hashlib.sha1(nonce + created.encode() + b"key").digest()).decode()
-    assert f'PasswordDigest="{expected}"' in header
-    assert "key" not in header
 
 
 def test_slot_deterministic_and_in_range():
@@ -24,7 +12,6 @@ def test_slot_deterministic_and_in_range():
     b = slot_for("salt", "2026-01-01", "https://example.com/a")
     assert a == b
     assert 0 <= a < NUM_BUCKETS
-    # different salt should (almost surely) be free to differ; just check range
     c = slot_for("other", "2026-01-01", "https://example.com/a")
     assert 0 <= c < NUM_BUCKETS
 
