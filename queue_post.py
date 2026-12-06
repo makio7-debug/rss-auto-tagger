@@ -61,25 +61,25 @@ def main() -> int:
     queue = load_queue(os.environ.get("BOOKMARK_QUEUE"))
     if queue is None:
         print("done: no queue")
-    return 0
+        return 0
 
     now_jst = datetime.now(ZoneInfo("Asia/Tokyo"))
     today = now_jst.strftime("%Y-%m-%d")
     if queue.get("date") != today:
         print("done: stale queue")
-    return 0
+        return 0
 
     bucket = current_bucket(now_jst)
     if bucket is None:
         print("done: outside window")
-    return 0
+        return 0
 
     salt = os.environ.get("QUEUE_SALT", "")
     user = os.environ.get("HATENA_ID", "")
     key = os.environ.get("HATENA_API_KEY", "")
     if not dry_run and not all([salt, user, key]):
         print("done: missing secrets")
-    return 1
+        return 1
 
     posted = 0
     due = 0
@@ -91,12 +91,12 @@ def main() -> int:
         due += 1
         if dry_run:
             posted += 1
-        continue
+            continue
         try:
             status = post_bookmark(user, key, url, comment)
         except Exception as e:
             print(f"warn: post {type(e).__name__}")
-        continue
+            continue
         print(f"post: status={status}")
         if 200 <= status < 300:
             posted += 1
