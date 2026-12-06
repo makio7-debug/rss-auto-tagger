@@ -20,8 +20,8 @@ producer side and in the secret store.
 
 | Name | Description |
 | --- | --- |
-| `HATENA_ID` | Account ID used for the bookmark API |
-| `HATENA_API_KEY` | API key used for WSSE authentication |
+| `HATENA_CONSUMER_KEY` / `HATENA_CONSUMER_SECRET` | OAuth consumer credentials for the bookmark API |
+| `HATENA_ACCESS_TOKEN` / `HATENA_ACCESS_TOKEN_SECRET` | OAuth access credentials for the bookmark API |
 | `BOOKMARK_QUEUE` | JSON queue, replaced daily by the producer |
 | `QUEUE_SALT` | Random string keying the slot assignment |
 
