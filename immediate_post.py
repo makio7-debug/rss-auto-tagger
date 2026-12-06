@@ -33,9 +33,10 @@ def main() -> int:
         print("done: no items")
         return 0
 
-    user = os.environ.get("HATENA_ID", "")
-    key = os.environ.get("HATENA_API_KEY", "")
-    if not dry_run and not all([user, key]):
+    creds = [os.environ.get(k, "") for k in
+             ("HATENA_CONSUMER_KEY", "HATENA_CONSUMER_SECRET",
+              "HATENA_ACCESS_TOKEN", "HATENA_ACCESS_TOKEN_SECRET")]
+    if not dry_run and not all(creds):
         print("done: missing secrets")
         return 1
 
@@ -49,7 +50,7 @@ def main() -> int:
             posted += 1
             continue
         try:
-            status = post_bookmark(user, key, url, comment)
+            status = post_bookmark(*creds, url, comment)
         except Exception as e:
             print(f"warn: post {type(e).__name__}")
             continue
@@ -57,7 +58,7 @@ def main() -> int:
         if 200 <= status < 300:
             posted += 1
         else:
-            break
+            return 1
     print(f"done: posted={posted} dry_run={dry_run}")
     return 0
 
