@@ -75,9 +75,10 @@ def main() -> int:
         return 0
 
     salt = os.environ.get("QUEUE_SALT", "")
-    user = os.environ.get("HATENA_ID", "")
-    key = os.environ.get("HATENA_API_KEY", "")
-    if not dry_run and not all([salt, user, key]):
+    creds = [os.environ.get(k, "") for k in
+             ("HATENA_CONSUMER_KEY", "HATENA_CONSUMER_SECRET",
+              "HATENA_ACCESS_TOKEN", "HATENA_ACCESS_TOKEN_SECRET")]
+    if not dry_run and not all([salt, *creds]):
         print("done: missing secrets")
         return 1
 
@@ -93,7 +94,7 @@ def main() -> int:
             posted += 1
             continue
         try:
-            status = post_bookmark(user, key, url, comment)
+            status = post_bookmark(*creds, url, comment)
         except Exception as e:
             print(f"warn: post {type(e).__name__}")
             continue
@@ -101,7 +102,7 @@ def main() -> int:
         if 200 <= status < 300:
             posted += 1
         else:
-            break
+            return 1
     print(f"done: posted={posted} due={due} dry_run={dry_run}")
     return 0
 
