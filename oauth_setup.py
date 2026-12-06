@@ -22,7 +22,7 @@ from requests_oauthlib import OAuth1
 INITIATE = "https://www.hatena.com/oauth/initiate"
 TOKEN_URL = "https://www.hatena.com/oauth/token"
 AUTHORIZE = "https://www.hatena.ne.jp/oauth/authorize"
-SCOPE = "read_public,write_public,write_private"
+SCOPE = "read_public,write_public"
 
 
 def encrypt_blob(payload: dict) -> str:
