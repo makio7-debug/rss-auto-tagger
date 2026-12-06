@@ -1,0 +1,40 @@
+name: queue
+
+on:
+  schedule:
+    # Every 30 minutes. Which items are due in each slot is decided in
+    # code from the secret queue, so the schedule itself reveals nothing.
+    - cron: "*/30 * * * *"
+workflow_dispatch:
+  inputs:
+    dry_run:
+      description: "Check due items but do not post"
+      type: boolean
+      default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: queue
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+  - run: pip install -r requirements.txt
+  - name: Run
+    env:
+      HATENA_ID: ${{ secrets.HATENA_ID }}
+      HATENA_API_KEY: ${{ secrets.HATENA_API_KEY }}
+      BOOKMARK_QUEUE: ${{ secrets.BOOKMARK_QUEUE }}
+      QUEUE_SALT: ${{ secrets.QUEUE_SALT }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+  run: python queue_post.py
