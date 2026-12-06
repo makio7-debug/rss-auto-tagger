@@ -1,50 +1,29 @@
-"""Hatena Bookmark AtomPub client (WSSE auth).
+"""Hatena Bookmark REST API client (OAuth 1.0a).
+
+The old AtomPub/WSSE endpoint (b.hatena.ne.jp/atom/post) now returns
+404 for every request, so posting uses the current official REST API:
+
+    POST https://bookmark.hatenaapis.com/rest/1/my/bookmark
 
 Only status codes are ever surfaced to callers' logs; URLs, comments and
 response bodies are never printed here.
 """
-import base64
-import hashlib
-import os
-import secrets as _secrets
-from datetime import datetime, timezone
-from xml.sax.saxutils import escape
-
 import requests
+from requests_oauthlib import OAuth1
 
-POST_URL = "https://b.hatena.ne.jp/atom/post"
+API_URL = "https://bookmark.hatenaapis.com/rest/1/my/bookmark"
 FEED_URL = "https://b.hatena.ne.jp/{user}/bookmark.rss"
 
 
-def build_wsse_header(username: str, api_key: str, nonce: bytes | None = None,
-                      created: str | None = None) -> str:
-    if nonce is None:
-        nonce = _secrets.token_bytes(16)
-    if created is None:
-        created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    digest = hashlib.sha1(nonce + created.encode("utf-8") + api_key.encode("utf-8")).digest()
-    return (
-        f'UsernameToken Username="{username}", '
-        f'PasswordDigest="{base64.b64encode(digest).decode()}", '
-        f'Nonce="{base64.b64encode(nonce).decode()}", '
-        f'Created="{created}"'
-    )
-
-
-def post_bookmark(user_id: str, api_key: str, url: str, comment: str, timeout: int = 30) -> int:
+def post_bookmark(consumer_key: str, consumer_secret: str,
+                  access_token: str, access_token_secret: str,
+                  url: str, comment: str, timeout: int = 30) -> int:
     """Post one bookmark. Returns the HTTP status code only."""
-    entry = (
-        '<entry xmlns="http://purl.org/atom/ns#">'
-        "<title>dummy</title>"
-        f'<link rel="related" type="text/html" href="{escape(url, {chr(34): "&quot;"})}"/>'
-        f'<summary type="text/plain">{escape(comment)}</summary>'
-        "</entry>"
-    )
-    headers = {
-        "X-WSSE": build_wsse_header(user_id, api_key),
-        "Content-Type": "application/xml",
-    }
-    resp = requests.post(POST_URL, data=entry.encode("utf-8"), headers=headers, timeout=timeout)
+    auth = OAuth1(consumer_key, consumer_secret, access_token, access_token_secret)
+    params = {"url": url}
+    if comment:
+        params["comment"] = comment
+    resp = requests.post(API_URL, params=params, auth=auth, timeout=timeout)
     return resp.status_code
 
 
